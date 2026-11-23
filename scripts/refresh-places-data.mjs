@@ -36,12 +36,31 @@ if (!DRY) {
   }
 }
 
-const { data: businesses, error } = await supabase
+// Paginated fetch: plain selects cap at 1,000 rows (table is >1,388 now) —
+// without .range() the refresh silently skipped ~390 businesses (2026-11-17).
+const { data: first, error } = await supabase
   .from("businesses")
-  .select("id, name, slug, phone, rating, review_count, google_rating, google_review_count, google_place_id, image_url, hours")
+  .select("id, name, slug, phone, address, rating, review_count, google_rating, google_review_count, google_place_id, image_url, hours")
   .not("google_place_id", "is", null)
-  .not("slug", "is", null);
+  .not("slug", "is", null)
+  .order("id")
+  .range(0, 999);
 if (error) { console.error("Supabase error:", error.message); process.exit(1); }
+let businesses = [...first];
+for (let from = 1000; true; from += 1000) {
+  const { data: page, error: pErr } = await supabase
+    .from("businesses")
+    .select("id, name, slug, phone, address, rating, review_count, google_rating, google_review_count, google_place_id, image_url, hours")
+    .not("google_place_id", "is", null)
+    .not("slug", "is", null)
+    .order("id")
+    .range(from, from + 999);
+  if (pErr) { console.error("Supabase error:", pErr.message); process.exit(1); }
+  if (!page || page.length === 0) break;
+  businesses.push(...page);
+  if (page.length < 1000) break;
+}
+console.log(`Fetched ${businesses.length} businesses (all pages)`);
 
 const targets = businesses.slice(0, Number.isFinite(LIMIT) ? LIMIT : businesses.length);
 console.log(`Refreshing ${targets.length} of ${businesses.length} businesses (photos: ${SKIP_PHOTOS ? "SKIP" : "on"})...`);
@@ -92,6 +111,11 @@ for (let i = 0; i < targets.length; i += CHUNK) {
     if (newPhone && last10(newPhone) !== last10(b.phone)) { update.phone = newPhone; why.push("phone"); }
     if (details.rating != null && details.rating !== b.google_rating) { update.google_rating = details.rating; why.push("rating"); }
     if (details.userRatingCount != null && details.userRatingCount !== b.google_review_count) { update.google_review_count = details.userRatingCount; why.push("review_count"); }
+    // formattedAddress was in the field mask for months but never written back
+    // — silent address rot; corrupt row found 2026-11-17 ("#707, Paola" with
+    // no street name). Google-canonical address is the precision source.
+    const newAddress = details.formattedAddress;
+    if (newAddress && newAddress !== b.address) { update.address = newAddress; why.push("address"); }
     if (details.regularOpeningHours?.weekdayDescriptions) {
       const newHours = details.regularOpeningHours.weekdayDescriptions;
       const oldHours = b.hours || [];

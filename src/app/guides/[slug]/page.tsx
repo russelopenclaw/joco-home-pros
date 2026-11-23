@@ -1,4 +1,5 @@
 import { getGuideBySlug, getAllGuideSlugs } from "@/lib/guides";
+import { notFound } from "next/navigation";
 import { generatePageSEO } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -36,16 +37,10 @@ export default async function GuidePage({ params }: { params: Params }) {
   const { slug } = await params;
   const guide = getGuideBySlug(slug);
 
+  // Unknown slugs MUST return a real HTTP 404 — previously this rendered a
+  // "Guide not found" page with HTTP 200 (soft 404), which Google indexes.
   if (!guide) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Guide not found</h1>
-        <p className="mt-4 text-gray-600">The guide you are looking for does not exist.</p>
-        <Link href="/" className="mt-4 inline-block text-blue-600 hover:underline">
-          Return to homepage
-        </Link>
-      </div>
-    );
+    notFound();
   }
 
   const otherGuides = allGuides.filter((g) => g.slug !== slug);
@@ -180,7 +175,7 @@ export default async function GuidePage({ params }: { params: Params }) {
                     <h3 className="font-semibold text-gray-900">{biz.name}</h3>
                   </div>
                   <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                    <span className="text-yellow-500">{"★".repeat(Math.round(biz.rating || 0))}</span>
+                    <span className="text-amber-700">{"★".repeat(Math.round(biz.rating || 0))}</span>
                     <span>{biz.rating} ({biz.reviews} reviews)</span>
                   </div>
                   <p className="text-sm text-gray-600 mb-1">

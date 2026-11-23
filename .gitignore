@@ -50,3 +50,8 @@ google_maps_api_key.txt
 google_places_enriched.json
 google_places_test_enriched.json
 google_places_results.json
+
+# Agent/tooling artifacts (local)
+.taste-skill/
+.preview-snapshot-*/
+scripts/__pycache__/

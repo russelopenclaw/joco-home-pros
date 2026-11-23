@@ -1,36 +1,53 @@
-// Category icons: emoji for most, SVG for garage-door and painting
-// SVGs sourced from Noun Project (attribution in site footer)
-import { categorySvgs } from "./categorySvgs";
+// Category icons: one in-house lucide stroke set (1.22 is already a
+// dependency), replacing the emoji glyphs. Icons inherit currentColor, so a
+// wrapper sets the colour; size scales with the wrapper's font size.
+import {
+  AppWindow,
+  Bug,
+  Car,
+  DoorClosed,
+  Hammer,
+  Home,
+  PaintRoller,
+  SprayCan,
+  Sprout,
+  Stethoscope,
+  ThermometerSnowflake,
+  Truck,
+  TreePine,
+  Waves,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 
-export const categoryEmojis: Record<string, string> = {
-  hvac: "🌡️",
-  plumbing: "🪠",
-  roofing: "🏠",
-  landscaping: "🌱",
-  electrician: "⚡",
-  painting: "🖌️", // fallback - SVG used instead
-  "garage-door": "🚪", // fallback - SVG used instead
-  "tree-service": "🌳",
-  windows: "🪟",
-  "pest-control": "🐜",
-  "auto-repair": "🚙",
-  dentist: "🦷",
-  movers: "🚚",
-  cleaning: "🧽",
-  pool: "🏊",
-  handyman: "🔨",
+const categoryIcons: Record<string, LucideIcon> = {
+  hvac: ThermometerSnowflake,
+  plumbing: Wrench,
+  roofing: Home,
+  landscaping: Sprout,
+  electrician: Zap,
+  painting: PaintRoller,
+  "garage-door": DoorClosed,
+  "tree-service": TreePine,
+  windows: AppWindow,
+  "pest-control": Bug,
+  "auto-repair": Car,
+  dentist: Stethoscope,
+  movers: Truck,
+  cleaning: SprayCan,
+  pool: Waves,
+  handyman: Hammer,
 };
 
-// Returns the icon component for a category slug
-// Uses SVG for garage-door and painting, emoji for everything else
+// Returns the icon for a category slug, scaled to the wrapper's font size.
 export function getCategoryIcon(slug: string): React.ReactNode {
-  if (categorySvgs[slug]) {
-    return (
-      <span
-        dangerouslySetInnerHTML={{ __html: categorySvgs[slug].svg }}
-        style={{ color: categorySvgs[slug].color, display: "inline-block", width: "1.5em", height: "1.5em" }}
-      />
-    );
-  }
-  return <span>{categoryEmojis[slug] || "🔧"}</span>;
+  const Icon = categoryIcons[slug] ?? Hammer;
+  return (
+    <Icon
+      className="inline-block h-[1.5em] w-[1.5em]"
+      strokeWidth={1.8}
+      aria-hidden="true"
+    />
+  );
 }

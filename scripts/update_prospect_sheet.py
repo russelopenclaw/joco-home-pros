@@ -22,6 +22,10 @@ Credentials (never print):
 
 Run: PYTHONPATH="" /home/kevin/.hermes/hermes-agent/venv/bin/python3 scripts/update_prospect_sheet.py
 (written 2026-11-16; initial prospect list: 185 rows)
+2026-11-17: City column now uses the city parsed from the verified address,
+not businesses.city_id (city_id is a scrape-time bucket: search-city fallback
+or first-junction-city for mobile categories; it disagreed with the address
+city for 111/185 prospects, 863/1390 DB-wide).
 """
 import os
 os.environ.pop("PYTHONPATH", None)  # agent-env pollution guard (pitfall 1)
@@ -45,6 +49,25 @@ HEADER = ['Business Name', 'Category', 'City', 'Phone', 'Address',
           'Rating', 'Reviews', 'Status', 'Google Maps Link',
           'Directory Page', 'Google Business Page']
 END_COL = 'K'
+
+_ZIP_RE = re.compile(r'^[A-Z]{2}\s+\d{5}(-\d{4})?$')
+
+
+def addr_city(addr):
+    """Physical city parsed from the (Google-verified) address.
+
+    The DB city_id is a scrape-time bucket (search city / nearest-city fall-
+    back) and disagrees with the real address city for ~60% of rows
+    (audited 2026-11-17), so the sheet always shows the address-derived city.
+    """
+    if not addr:
+        return None
+    parts = [p.strip() for p in addr.split(',')]
+    while parts and parts[-1] in ('USA', ''):
+        parts.pop()
+    if len(parts) >= 2 and _ZIP_RE.match(parts[-1]):
+        return parts[-2]
+    return None
 
 
 def log(msg):
@@ -143,7 +166,8 @@ def collect_prospects(base, skey, gkey):
         rows.append({
             'name': b.get('name'),
             'category': cats.get(b.get('category_id'), ''),
-            'city': cities.get(b.get('city_id'), ''),
+            'city': addr_city(b.get('address'))
+                    or cities.get(b.get('city_id'), ''),
             'phone': b.get('phone') or '',
             'address': b.get('address') or '',
             'rating': rating if rating is not None else '',

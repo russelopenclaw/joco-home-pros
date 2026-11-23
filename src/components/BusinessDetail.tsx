@@ -1,16 +1,19 @@
 "use client";
 
+import { Globe, Map, MapPin, Phone, Star } from "lucide-react";
 import type { ServiceArea } from "@/lib/supabase";
 
 function StarRating({ rating }: { rating: number | null }) {
   if (!rating) return null;
-  const full = Math.floor(rating);
-  const half = rating % 1 >= 0.5 ? 1 : 0;
-  const empty = 5 - full - half;
   return (
-    <span className="text-yellow-500">
-      {"★".repeat(full)}{half ? "½" : ""}{"☆".repeat(empty)}
-      <span className="text-gray-600 text-sm ml-1">{rating.toFixed(1)}</span>
+    <span className="flex items-center gap-0.5 text-amber-700" aria-hidden="true">
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star
+          key={i}
+          className={`h-4 w-4 ${i < Math.round(rating) ? "fill-amber-700" : "text-amber-700/40"}`}
+        />
+      ))}
+      <span className="ml-1 text-sm text-gray-600">{rating.toFixed(1)}</span>
     </span>
   );
 }
@@ -85,7 +88,7 @@ export default function BusinessDetail({ business, category, city, serviceAreas,
   return (
     <>
       {/* Breadcrumb */}
-      <section className="bg-gray-50 border-b py-2 px-4 sm:py-3">
+      <section className="bg-gray-100 py-3 px-4 sm:py-3">
         <div className="max-w-5xl mx-auto text-sm text-gray-500 truncate">
           <a href="/" className="hover:text-blue-700">Home</a> ›{" "}
           <a href={`/${catSlug}`} className="hover:text-blue-700">{catName}</a> ›{" "}
@@ -134,7 +137,7 @@ export default function BusinessDetail({ business, category, city, serviceAreas,
             <div className="mt-6 space-y-3">
               {business.phone && (
                 <div className="flex items-center gap-3">
-                  <span className="text-xl sm:text-2xl">📞</span>
+                  <span className="text-blue-700"><Phone className="h-5 w-5" strokeWidth={2} aria-hidden="true" /></span>
                   <a href={`tel:${business.phone}`} className="text-blue-700 text-lg font-semibold hover:underline">
                     {business.phone}
                   </a>
@@ -142,7 +145,7 @@ export default function BusinessDetail({ business, category, city, serviceAreas,
               )}
               {business.website && (
                 <div className="flex items-center gap-3">
-                  <span className="text-xl sm:text-2xl">🌐</span>
+                  <span className="text-blue-700"><Globe className="h-5 w-5" strokeWidth={2} aria-hidden="true" /></span>
                   <a href={business.website} target="_blank" rel="noopener noreferrer"
                     className="text-blue-700 hover:underline break-all text-sm sm:text-base">
                     {business.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
@@ -151,13 +154,13 @@ export default function BusinessDetail({ business, category, city, serviceAreas,
               )}
               {business.address && (
                 <div className="flex items-center gap-3">
-                  <span className="text-xl sm:text-2xl">📍</span>
+                  <span className="text-blue-700"><MapPin className="h-5 w-5" strokeWidth={2} aria-hidden="true" /></span>
                   <span className="text-gray-700 text-sm sm:text-base">{business.address}</span>
                 </div>
               )}
               {business.google_maps_url && (
                 <div className="flex items-center gap-3">
-                  <span className="text-xl sm:text-2xl">🗺️</span>
+                  <span className="text-blue-700"><Map className="h-5 w-5" strokeWidth={2} aria-hidden="true" /></span>
                   <a href={business.google_maps_url} target="_blank" rel="noopener noreferrer"
                     className="text-blue-700 hover:underline">
                     Get Directions on Google Maps
@@ -209,13 +212,13 @@ export default function BusinessDetail({ business, category, city, serviceAreas,
               {business.phone && (
                 <a href={`tel:${business.phone}`}
                   className="flex-1 text-center bg-blue-700 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-800 transition">
-                  📞 Call {business.name}
+                  <Phone className="mr-1.5 inline h-4 w-4" aria-hidden="true" />Call {business.name}
                 </a>
               )}
               {business.website && (
                 <a href={business.website} target="_blank" rel="noopener noreferrer"
                   className="flex-1 text-center border border-blue-700 text-blue-700 py-3 px-4 rounded-lg font-semibold hover:bg-blue-50 transition">
-                  🌐 Visit Website
+                  <Globe className="mr-1.5 inline h-4 w-4" aria-hidden="true" />Visit Website
                 </a>
               )}
             </div>
@@ -231,7 +234,7 @@ export default function BusinessDetail({ business, category, city, serviceAreas,
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {related.map((biz: any) => (
                 <a key={biz.id} href={`/business/${biz.slug}`}
-                  className="border rounded-lg p-4 hover:border-blue-400 hover:shadow-sm transition bg-white">
+                  className="border rounded-lg p-4 hover:border-blue-400 transition bg-white">
                   <h3 className="font-semibold text-blue-700">{biz.name}</h3>
                   <div className="flex items-center gap-2 mt-1">
                     {biz.rating && <StarRating rating={biz.rating} />}

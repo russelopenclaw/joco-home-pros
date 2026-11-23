@@ -13,6 +13,9 @@ import type { NextRequest } from "next/server";
 // Last updated: 2026-11-16 (misclassification fix: 21 businesses re-categorized to auto-repair; old junction slugs 301)
 
 const OLD_SLUG_MAP: Record<string, string> = {
+  // 2026-11-22: this junction slug was ranking pos 2 on brand queries in GSC
+  // but was absent from the map and 404ed — that ranking floor dies on 404.
+  "beyond-cleaning-cleaning-olathe": "beyond-cleaning",
   "moes-mows-lawn-care-landscaping-merriam": "moes-mows-lawn-care",
   "moes-mows-lawn-care-landscaping-de-soto": "moes-mows-lawn-care",
   "quick-relief-plumbing-plumbing-overland-park": "quick-relief-plumbing",

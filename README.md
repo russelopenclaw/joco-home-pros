@@ -96,6 +96,8 @@ supabase/
 - ✅ Semantic HTML with proper heading hierarchy
 - ✅ Internal linking between categories and cities
 - ✅ Recently-updated businesses module on the homepage: rotating deep-links from the newest pipeline batch, refreshed hourly via ISR. The homepage is the only URL Google reliably crawls (Nov 2026 crawl-starvation pull); this feeds newer business pages into the crawl queue.
+- ✅ Unknown /guides slugs return a real HTTP 404 via notFound() — previously they soft-404ed (HTTP 200) and rendered into the index.
+- ✅ Legacy business junction slugs 301 through src/proxy.ts; the beyond-cleaning junction (ranking pos 2 on its brand query) was restored to the map on 2026-11-22 after it started 404ing.
 
 ## Content Generation
 

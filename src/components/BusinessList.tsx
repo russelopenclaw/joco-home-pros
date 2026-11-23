@@ -1,18 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { Globe, Phone, Star } from "lucide-react";
 
 type SortKey = "rating" | "name" | "reviews";
 
 function StarRating({ rating }: { rating: number | null }) {
   if (!rating) return null;
-  const full = Math.floor(rating);
-  const half = rating % 1 >= 0.5 ? 1 : 0;
-  const empty = 5 - full - half;
   return (
-    <span className="text-yellow-500">
-      {"★".repeat(full)}{half ? "½" : ""}{"☆".repeat(empty)}
-      <span className="text-gray-600 text-sm ml-1">{rating.toFixed(1)}</span>
+    <span className="flex items-center gap-0.5 text-amber-700" aria-hidden="true">
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star
+          key={i}
+          className={`h-4 w-4 ${i < Math.round(rating) ? "fill-amber-700" : "text-amber-700/40"}`}
+        />
+      ))}
+      <span className="ml-1 text-sm text-gray-600">{rating.toFixed(1)}</span>
     </span>
   );
 }
@@ -66,12 +69,12 @@ export default function BusinessList({ businesses }: { businesses: any[] }) {
       {sorted.map((biz: any) => (
         <div
           key={biz.id}
-          className={`border rounded-lg mb-4 hover:shadow-md hover:border-blue-400 transition overflow-hidden ${
+          className={`border rounded-lg mb-4 hover:-translate-y-0.5 hover:border-blue-400 transition overflow-hidden ${
             biz.is_sponsored ? "border-blue-600 border-2 relative" : ""
           }`}
         >
           {biz.is_sponsored && (
-            <div className="bg-blue-700 text-white text-xs font-bold px-3 py-1 uppercase tracking-wide">
+            <div className="bg-blue-800 text-white text-[13px] font-semibold px-3 py-1">
               Sponsored
             </div>
           )}
@@ -124,7 +127,7 @@ export default function BusinessList({ businesses }: { businesses: any[] }) {
                   className="flex items-center justify-center sm:justify-start gap-1.5 bg-blue-700 text-white py-2.5 px-4 rounded-lg font-semibold text-sm hover:bg-blue-800 transition"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  📞 <span className="sm:hidden">Call</span><span className="hidden sm:inline">{biz.phone}</span>
+                  <Phone className="h-4 w-4" aria-hidden="true" /> <span className="sm:hidden">Call</span><span className="hidden sm:inline">{biz.phone}</span>
                 </a>
               )}
               {biz.website && (
@@ -135,7 +138,7 @@ export default function BusinessList({ businesses }: { businesses: any[] }) {
                   className="flex items-center justify-center sm:justify-start gap-1.5 border border-blue-700 text-blue-700 py-2.5 px-4 rounded-lg font-semibold text-sm hover:bg-blue-50 transition"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  🌐 Visit Website
+                  <Globe className="h-4 w-4" aria-hidden="true" />Visit Website
                 </a>
               )}
               <a
