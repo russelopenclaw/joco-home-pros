@@ -26,6 +26,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: `Best ${cat.name} in ${city.name}, KS`,
     description: `Find top-rated ${cat.name.toLowerCase()} in ${city.name}, KS. Compare prices, read reviews, and contact local ${cat.name.toLowerCase()} pros near you.`,
     path: `/${cat.slug}/${city.slug}`,
+    // Pruned 2026-12: 135 category×city pages are near-duplicates (city name
+    // swapped, same listings) and were never indexed. Kept for users and
+    // crawl paths (follow), excluded from the index and the sitemap.
+    noindex: true,
   });
 }
 

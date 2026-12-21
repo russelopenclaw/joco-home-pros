@@ -38,17 +38,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  // Category + City pages (14 × 9 = 126)
-  for (const cat of categories) {
-    for (const city of cities) {
-      entries.push({
-        url: `${baseUrl}/${cat.slug}/${city.slug}`,
-        lastModified: BUILD_TIME,
-        changeFrequency: "weekly",
-        priority: 0.7,
-      });
-    }
-  }
+  // Category + City pages are intentionally NOT listed: pruned 2026-12
+  // (noindex, follow). They are near-duplicates of each other and were never
+  // indexed; see src/app/[categorySlug]/[citySlug]/page.tsx.
 
   // Guide / pillar pages
   for (const slug of getAllGuideSlugs()) {

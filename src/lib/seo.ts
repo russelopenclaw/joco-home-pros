@@ -11,17 +11,20 @@ export function generatePageSEO({
   description,
   path = "",
   ogImage,
+  noindex = false,
 }: {
   title: string;
   description: string;
   path?: string;
   ogImage?: string;
+  noindex?: boolean;
 }): Metadata {
   const url = `${SITE_URL}${path}`;
   // Layout template already appends " | JoCo Home Pros", so use just the page title
   return {
     title,
     description,
+    ...(noindex && { robots: { index: false, follow: true } }),
     alternates: {
       canonical: url,
     },

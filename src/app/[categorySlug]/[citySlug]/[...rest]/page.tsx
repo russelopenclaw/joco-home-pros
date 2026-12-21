@@ -46,6 +46,8 @@ export async function generateMetadata({ params }: { params: RestParams }): Prom
     title: `Best ${cat.name} in ${city.name}, KS — Page ${pageNo}`,
     description: `Find top-rated ${cat.name.toLowerCase()} in ${city.name}, KS. Compare prices, read reviews, and contact local ${cat.name.toLowerCase()} pros near you. Page ${pageNo}.`,
     path: `/${cat.slug}/${city.slug}/${pageNo}`,
+    // Paginated pages inherit the base route's pruning (noindex, follow).
+    noindex: true,
   });
 }
 
